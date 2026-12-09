@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.DS_Store
+data/
+runs/
+private/
+*.zip
+*.pt
+*.mov
+*.MOV
+*.mp4
+*.MP4
+*.cache

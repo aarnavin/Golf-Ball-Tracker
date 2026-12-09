@@ -1,0 +1,15 @@
+{
+  "common": {
+    "imgsz": 416, "batch": 8, "epochs": 15, "nbs": 8,
+    "momentum": 0.9, "weight_decay": 0.0005,
+    "warmup_epochs": 1, "warmup_bias_lr": 0.0, "lrf": 0.01, "cos_lr": false,
+    "mosaic": 0.0, "mixup": 0.0, "amp": false, "deterministic": true,
+    "workers": 2, "patience": 100, "plots": false
+  },
+  "runs": {
+    "adamw_001": ["AdamW", 0.001],
+    "adamw_0001": ["AdamW", 0.0001],
+    "sgd_001": ["SGD", 0.001],
+    "sgd_01": ["SGD", 0.01]
+  }
+}
