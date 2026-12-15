@@ -19,3 +19,9 @@ logs/
 diagnostics/frames.csv
 diagnostics/predictions.csv
 diagnostics/val/
+/eval/
+Golf-Ball-Lab-private.html
+*.m4v
+*.avi
+*.webm
+*.heic

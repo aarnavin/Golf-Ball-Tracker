@@ -1,0 +1,43 @@
+{
+  "eligible_sources": 17430,
+  "empty_labels": {
+    "test": 1,
+    "train": 0,
+    "val": 0
+  },
+  "excluded_exports": {
+    "test": 8,
+    "train": 54,
+    "valid": 4
+  },
+  "exports": {
+    "test": 3492,
+    "train": 31428,
+    "valid": 3492
+  },
+  "groups_in_multiple_splits": 0,
+  "jpg_hashes_in_multiple_splits": 0,
+  "prepared": {
+    "test": 300,
+    "train": 1500,
+    "val": 300
+  },
+  "publisher_overlap": {
+    "test": {
+      "shared_group_frames": 3468,
+      "source_frames": 3492
+    },
+    "valid": {
+      "shared_group_frames": 3469,
+      "source_frames": 3492
+    }
+  },
+  "source_frames": 17460,
+  "split_sha256": "59c52caf050c010526c74a233fe742aa6b6eae6be4653c4dd94596a2a14fa926",
+  "unique_prepared_frames": 2100,
+  "variants_per_frame": {
+    "1": 6984,
+    "3": 10476
+  },
+  "zip_sha256": "9ded4086bc744e752a3bde9474bcb7a9646b6b2b8e457c716be12ba1c3312cf6"
+}

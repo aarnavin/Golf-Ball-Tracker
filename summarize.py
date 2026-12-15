@@ -1,6 +1,6 @@
 """Summarize equal-budget runs, then evaluate a locked choice on test images."""
 import argparse
-import csv
+import os
 import json
 from pathlib import Path
 
@@ -77,7 +77,7 @@ def tiny_recall(model, data, split, out, name):
         union = (boxes[:,2:]-boxes[:,:2]).prod(axis=1) + w*h-inter
         hit = bool(np.any(inter/union >= .5))
         counts["found"] += int(hit)
-        if not hit and not (out / f"{name}_miss.jpg").exists():
+        if split == "val" and not hit and not (out / f"{name}_miss.jpg").exists():
             from PIL import ImageDraw
             with Image.open(pred.path) as im:
                 draw = ImageDraw.Draw(im)
@@ -86,12 +86,34 @@ def tiny_recall(model, data, split, out, name):
     return counts
 
 
+def check_test_lock(work, out, choice):
+    """Fail before inference if the agreed inputs or checkpoint have changed."""
+    from prepare import sha256
+    lock = json.loads((out / "test_lock.json").read_text())
+    if choice != lock["choice"] or choice["seeds"] != [243] or choice["epoch"] != 15:
+        raise ValueError("Selection changed after the test plan was recorded")
+    if lock["primary_candidates"] != list(CONFIG["runs"]):
+        raise ValueError("Primary comparison changed")
+    if lock["validation_sha256"] != sha256(out / "validation.csv"):
+        raise ValueError("Validation scores changed")
+    if lock["settings_sha256"] != sha256(ROOT / "settings.json"):
+        raise ValueError("Training configuration changed")
+    relative = f'{choice["condition"]}_s243/weights/last.pt'
+    if relative != lock["checkpoint"] or sha256(work / "runs" / relative) != lock["last_sha256"]:
+        raise ValueError("Final checkpoint differs from the locked model")
+    if (out / "test_tiny.csv").exists() or (out / "test.json").exists():
+        raise FileExistsError("A test evaluation is already recorded")
+    return lock
+
+
 def evaluate(work, out, seeds, test):
     from ultralytics import YOLO
     from prepare import sha256
     choice = json.loads((out / "selection.json").read_text())
     if choice["split_sha256"] != sha256(work / "data/split.csv"):
         raise ValueError("Selection and evaluation manifests differ")
+    if test:
+        lock = check_test_lock(work, out, choice)
     split = "test" if test else "val"
     rows = []
     for condition in ([choice["condition"]] if test else CONFIG["runs"]):
@@ -101,8 +123,21 @@ def evaluate(work, out, seeds, test):
             row = dict(condition=condition, seed=seed, **tiny_recall(model, work/"data", split, out, split+"_"+name))
             if test:
                 result = model.val(data=str(work/"data/full.yaml"), split="test", imgsz=416,
-                                   device=0, project=str(work/"eval"), name=name, plots=False)
-                row.update(map50=result.box.map50, map50_95=result.box.map)
+                                   device=0, project=str(work/"eval"), name=name, plots=False,
+                                   batch=16, workers=2, conf=.001, iou=.70, rect=True, half=False)
+                row.update(map50=float(result.box.map50), map50_95=float(result.box.map),
+                           precision=float(result.box.mp), recall=float(result.box.mr))
+                report = dict(**row, job=os.environ.get("SLURM_JOB_ID"),
+                              split_sha256=choice["split_sha256"], last_sha256=lock["last_sha256"],
+                              epoch=choice["epoch"], images=len(list((work/"data/images/test").glob("*.jpg"))),
+                              instances=int(result.nt_per_class.sum()), nms=.70, imgsz=416,
+                              ap_by_iou={f"{.50+.05*i:.2f}": float(ap)
+                                         for i,ap in enumerate(result.box.all_ap[0])},
+                              tiny_rule=dict(short_side_px_max=10, confidence=.25, iou=.50))
+                with (out/"test.json").open("x") as handle:
+                    json.dump(report, handle, indent=2, allow_nan=False)
+                    handle.write("\n")
+                print(json.dumps(report, indent=2))
             rows.append(row)
     pd.DataFrame(rows).to_csv(out / (split+"_tiny.csv"), index=False)
 

@@ -1,0 +1,27 @@
+{
+  "created_utc": "2026-12-15T21:46:12.403504+00:00",
+  "primary_candidates": [
+    "adamw_001",
+    "adamw_0001",
+    "sgd_001",
+    "sgd_01"
+  ],
+  "choice": {
+    "condition": "adamw_0001",
+    "seeds": [
+      243
+    ],
+    "epoch": 15,
+    "criterion": "mean final validation mAP50-95, alphabetical tie break",
+    "split_sha256": "59c52caf050c010526c74a233fe742aa6b6eae6be4653c4dd94596a2a14fa926"
+  },
+  "checkpoint": "adamw_0001_s243/weights/last.pt",
+  "last_sha256": "2b7e8f8dc2bda650de9da8b8e23fd80a4a61c8d66adc21ddfc7b930779a30151",
+  "validation_sha256": "93e94650643f0f64b9c7f74cbca18f575c6c2b24551bc9cd14327f76fa841882",
+  "settings_sha256": "b2bd82edcf135103dbfc406f2b99a2d35f1dd17c3631b555e99b5ac39fafaad1",
+  "supplemental_only": [
+    "sgd_0001",
+    "adamw_01"
+  ],
+  "plan": "One held-out evaluation of the original four-way winner using final weights, default validation NMS 0.70 and the existing tiny-ball rule. Extra cells are for validation comparisons only. No selection changes based on any diagnostics or test scores."
+}
