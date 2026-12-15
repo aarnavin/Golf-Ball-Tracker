@@ -11,3 +11,11 @@ private/
 *.mp4
 *.MP4
 *.cache
+*.jpg
+*.jpeg
+*.pth
+*.onnx
+logs/
+diagnostics/frames.csv
+diagnostics/predictions.csv
+diagnostics/val/

@@ -1,0 +1,9 @@
+{
+  "condition": "adamw_0001",
+  "seeds": [
+    243
+  ],
+  "epoch": 15,
+  "criterion": "mean final validation mAP50-95, alphabetical tie break",
+  "split_sha256": "59c52caf050c010526c74a233fe742aa6b6eae6be4653c4dd94596a2a14fa926"
+}
