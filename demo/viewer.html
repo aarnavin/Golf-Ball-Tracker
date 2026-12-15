@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Golf Ball Lab · STAT 243</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#15382f;font:15px/1.43 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#103b31;color:white}main,.top{width:min(1250px,94%);margin:auto}.top,.row,nav,.spread,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.top,.spread{justify-content:space-between}.top{padding:16px 0}.brand{font-weight:700;font-size:18px;letter-spacing:-.5px}.brand svg{width:32px;height:32px}
+.tag,.eyebrow,th,label,.meta{font:600 11px/1.45 ui-monospace,"SFMono-Regular",Consolas,monospace;text-transform:uppercase;letter-spacing:1px}
+.tag{color:#c8efa7;border:1px solid #497568;padding:4px 9px;border-radius:5px}button,select,input{font:inherit;color:inherit;cursor:pointer}button,select{background:white;border:1px solid #cbd6ce;padding:9px 13px;border-radius:8px;font-size:14px;font-weight:550}
+button:hover,select:hover{border-color:#48786a}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d88722;outline-offset:3px}
+nav{gap:4px}nav button{background:transparent;border:none;color:#d2e3db}nav button:hover{color:white}nav button[aria-pressed=true]{background:#d8f1a3;color:#143b31}
+main{padding:26px 0 15px}h1,h2,h3,p{margin:0}h1{font-family:Georgia,serif;font-weight:500;letter-spacing:-1.2px;font-size:clamp(28px,3.1vw,44px);line-height:1.14}h2{font-size:18px;letter-spacing:-.45px}h3{font-size:15px}
+.eyebrow{color:#437263;margin:0 0 6px}.sub,small,footer{color:#50675f;font-size:13px}.sub{margin-top:6px}.intro{margin-bottom:19px}.panel{background:white;border:1px solid #dce3da;border-radius:16px;padding:20px;min-width:0;box-shadow:0 3px 9px #17362c04}
+.grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:16px}.two{grid-template-columns:1fr 1fr}.plot{display:block;width:100%;height:clamp(275px,39vh,430px);overflow:visible;touch-action:pan-y}.legend{display:flex;gap:7px 15px;flex-wrap:wrap;margin:14px 0 2px;font-size:12px;font-weight:600}.legend i,.swatch{display:inline-block;margin-right:6px;vertical-align:middle;width:20px;border-bottom:3px solid}.chartbox{display:grid;align-content:start;gap:7px}
+.picker{display:flex;flex-direction:column;gap:5px;min-width:0}.picker select,select{max-width:100%;text-transform:none;letter-spacing:0;font-family:Arial,sans-serif}.picker select{width:100%}input[type=range]{accent-color:#16664c;min-width:100px;flex:1}output{font-weight:650}hr{border:0;border-top:1px solid #e4e8e2;margin:16px 0}
+.readout{display:flex;flex-direction:column;gap:14px}.stat{font:500 32px/1.14 Georgia,serif;letter-spacing:-.5px}.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cell{background:#f1f5ee;padding:13px;border-radius:11px;min-width:0}.cell small{display:block;margin-top:4px}.rows{width:100%;overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:right;border-bottom:1px solid #e4e8e2;padding:11px 9px;white-space:nowrap}td:first-child,th:first-child{text-align:left;padding-left:0}th{letter-spacing:.45px;color:#47665a}tr:last-child td{border:0}.emph{font-weight:650}.muted{color:#627871}.note{border-left:3px solid #80a75a;padding-left:12px;font-size:13px;color:#425d52}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:17px;font-size:12px}.stack{display:grid;gap:14px}.push{margin-top:auto}.viewer{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}.scene{display:flex;position:relative;justify-content:center;background:#142e26;border-radius:10px;overflow:hidden;margin:12px 0}.scene canvas{width:min(100%,51vh);height:auto;aspect-ratio:1;display:block}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.controls .full{grid-column:1/-1}.thin{padding:6px 10px}.inline{display:inline-flex;align-items:center;gap:5px;font:inherit;text-transform:none;letter-spacing:0}.inline input{accent-color:#12533f}.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:10px}.summary .stat{font-size:28px}.small{font-size:12px}#frame{max-width:min(265px,55vw)}.line{margin:12px 0}.mainplot{min-height:0}.copy{font-size:14px;color:#47655a}.rule{margin:6px 0}.flag{display:inline-block;padding:2px 7px;border-radius:4px;background:#ecf1e6;color:#486241;font-size:12px}
+[hidden]{display:none!important}details{color:#456256;font-size:13px}details summary{cursor:pointer;font-weight:600}details p{margin:7px 0}.bars{display:flex;align-items:flex-end;gap:6px;height:210px;padding-top:18px}.bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:11px}.bar i{max-height:calc(100% - 40px);width:80%;background:#267564;border-radius:4px 4px 0 0;min-height:1px}.bar span{padding:3px 0}.bar b{font-weight:500}
+@media(max-width:960px){.top{gap:9px}.tag{display:none}.grid,.viewer{grid-template-columns:1fr}.grid.two{grid-template-columns:1fr}.intro{gap:14px}.plot{height:310px}.scene canvas{width:min(100%,400px)}}@media(max-width:620px){main{padding-top:16px}.panel{padding:13px}.top{padding:10px 0}nav button{font-size:12px;padding:7px 8px}.controls{grid-template-columns:1fr}.stat{font-size:24px}.row{gap:7px}.plot{height:260px}.picker{max-width:100%}.bar{font-size:9px}.bars{gap:1px}.brand{font-size:16px}.summary{grid-template-columns:1fr 1fr}select{font-size:13px}th,td{padding:8px 6px;font-size:12px}}
+@media(min-width:961px) and (max-height:880px){.top{padding:11px 0}main{padding:18px 0 8px}.intro{margin-bottom:14px}.panel{padding:16px}.readout{gap:10px}footer{margin-top:12px}.cell{padding:11px}.rows th,.rows td{padding-top:9px;padding-bottom:9px}.scene canvas{width:min(100%,49vh)}}
+@media(max-width:620px){.bar{min-width:0}.bar b{font-weight:600;font-size:8px}.bar span{font-size:9px}.controls .picker{width:100%}}
+@media(max-width:760px){
+ #matrix table,#matrix tbody,#matrix tr{display:block;width:100%}
+ #matrix thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #matrix tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 0;border-bottom:1px solid #cad6cd}
+ #matrix td{text-align:left;padding:0!important;font-size:14px;border:0}
+ #matrix td:first-child{font-weight:bold}
+ #matrix td:before{content:attr(data-col);display:block;color:#496558;font-size:11px}
+ #matrix tr:last-child{border-bottom:none}
+}
+@media(max-width:500px){nav{width:100%;display:grid;grid-template-columns:1fr 1fr}nav button{font-size:14px}.bar{font-size:10px}.bar b{font-size:9px}.intro{gap:12px}.bars{height:190px}.viewer .panel{padding:12px}.rows th,.rows td{padding:8px 4px;font-size:11px}.rows th{letter-spacing:.05px}}
+</style></head>
+<body>
+<header><div class="top">
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#d8f1a3"/><path d="M14 25V8l11 4-11 4M8 26q10-4 20 0" fill="none" stroke="#123c30" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="22" r="2.6" fill="#123c30"/></svg>Golf Ball Lab</div>
+<nav aria-label="Measurement views"><button data-page="curves" aria-pressed="true">Learning curves</button><button data-page="grid">Run table</button><button data-page="frames">Frame inspector</button><button data-page="test">Test set</button></nav>
+<span class="tag">STAT 243 &nbsp; / &nbsp; SEED 243</span></div></header>
+<main>
+<section id="curves">
+<div class="spread intro"><div><div class="eyebrow">01 &nbsp; Training and validation</div><h1>Optimization over 15 epochs</h1><p class="sub">YOLO11n &nbsp;·&nbsp; 1,500 training frames &nbsp;·&nbsp; 300 validation frames &nbsp;·&nbsp; batch 8 &nbsp;·&nbsp; 416 px</p></div>
+<label class="picker">Compare<select id="pair">
+<option value="shared">AdamW vs SGD · 0.001</option>
+<option value="a">AdamW · two primary rates</option>
+<option value="s">SGD · two primary rates</option>
+<option value="primary">All four primary runs</option>
+<option value="low">AdamW vs SGD · 0.0001</option>
+<option value="high">AdamW vs SGD · 0.01</option>
+<option value="all">All six runs</option></select></label></div>
+<div class="grid"><article class="panel chartbox">
+<div class="spread"><label class="picker">Measurement<select id="measure"></select></label><label class="inline" id="loglabel" hidden><input type="checkbox" id="logarithm"> Log scale</label><label class="picker">Horizontal axis<select id="axis"><option value="epoch">Epoch</option><option value="seconds">Elapsed seconds</option></select></label></div>
+<div class="legend" id="legend"></div>
+<svg class="plot" id="plot" role="img" aria-label="Measurement by epoch"></svg>
+<div class="row"><button id="prev" class="thin" aria-label="Earlier epoch">−</button><input type="range" id="epoch" min="1" max="15" value="15" aria-label="Selected epoch"><button id="next" class="thin" aria-label="Later epoch">+</button><output id="ep">15 / 15</output></div>
+</article><aside class="panel readout">
+<div class="spread"><h2 id="snap">Epoch 15</h2><span class="flag" id="scope"></span></div>
+<div class="rows" id="snapshot"></div>
+<div class="note" id="measureNote"></div>
+<div id="gap" class="cell"></div>
+<details class="push"><summary>Measurement details</summary><p>Epoch time is cumulative from the training CSV. The run table uses full wall time inside model.train. A dashed line denotes SGD. An asterisk marks a supplemental run.</p><p>The primary comparison uses the last row of each 15-epoch history. Moving the slider only changes this view.</p></details>
+</aside></div></section>
+<section id="grid" hidden>
+<div class="spread intro"><div><div class="eyebrow">02 &nbsp; Matched comparisons</div><h1>Optimizer × initial learning rate</h1><p class="sub">The two supplemental runs are excluded from model selection.</p></div><label class="picker">Table<select id="tableview"><option value="final">Final validation</option><option value="windows">Epoch averages</option><option value="fixed">Fixed confidence · 0.25</option><option value="pairs">Optimizer differences</option><option value="matches">Matches on the same frames</option><option value="step">Single-update probe</option></select></label></div>
+<div class="panel stack"><label id="batchlabel" hidden class="picker">Training batch<select id="batch"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><div class="rows" id="matrix"></div><p class="note" id="gridnote"></p></div>
+<div class="grid two" style="margin-top:16px">
+<div class="panel stack"><h2>Training controls</h2><p class="copy">Common pretrained weights · seed 243 · 416 px · batch 8 · 15 epochs · one warmup epoch · linear learning-rate schedule · no mixed precision · NVIDIA TITAN Xp.</p><p class="copy">Primary runs have two learning rates per optimizer. The supplemental runs complete the grid at the same training budget.</p></div>
+<div class="panel stack"><h2>Split audit</h2><p id="audit" class="copy"></p><p class="copy">Frame groups are inferred from filenames. Original video IDs are unverified.</p></div></div>
+</section>
+<section id="frames" hidden>
+<div class="spread intro"><div><div class="eyebrow">03 &nbsp; Validation only</div><h1 id="ftitle">Inspect a prediction</h1><p id="source" class="sub"></p></div>
+<div class="row"><button id="back" aria-label="Previous frame">←</button><select id="frame" aria-label="Validation frame"></select><button id="forward" aria-label="Next frame">→</button></div></div>
+<div class="viewer"><article class="panel"><div class="spread"><strong id="dims"></strong><label class="inline"><input type="checkbox" id="zoom">Zoom to label</label></div>
+<div class="scene"><canvas id="photo" width="1000" height="1000" aria-label="Labeled box and predicted boxes"></canvas></div>
+<div class="spread small"><span><i class="swatch" style="border-color:#5a9432;border-bottom-style:dashed"></i>Label</span><span><i class="swatch" style="border-color:#0081a6"></i>Match</span><span><i class="swatch" style="border-color:#d06127"></i>Extra or unmatched</span></div>
+</article>
+<aside class="panel readout">
+<div class="controls"><label class="picker full">Final checkpoint<select id="model"></select></label>
+<label class="picker full">Inference settings<select id="variant"><option value="416_7">416 px · NMS 0.70</option><option value="640_7">640 px · NMS 0.70</option><option value="416_4">416 px · NMS 0.40</option></select></label></div>
+<div class="row"><label for="conf">Min. confidence</label><input id="conf" type="range" min="5" max="95" step="1" value="25"><output id="co"></output></div>
+<div class="spread"><label class="inline"><input id="one" type="checkbox">Top box only</label><span id="verdict" class="flag"></span></div>
+<div class="rows" id="boxes"></div>
+<div id="aggregate"></div><p class="note" id="frameNote"></p>
+<details><summary>How matches are counted</summary><p>At most one prediction per frame is a match. The first box in descending confidence order with label IoU ≥ 0.50 gets credit. NMS filters predictions against other predictions before matching. Tiny means the label’s shorter side is at most 10 original pixels. The zoom is for display only.</p></details>
+</aside></div>
+</section>
+<section id="test" hidden><div class="intro"><div class="eyebrow">04 &nbsp; Held-out evaluation</div><h1>Locked final checkpoint</h1><p class="sub">Highest epoch-15 validation mAP50–95 among the four primary configurations. The checkpoint and inference settings were fixed before testing.</p></div><div id="report"></div></section>
+<footer><span>Anna Gaming · golfBall v1 · Roboflow Universe · CC BY 4.0</span><span id="offline">Offline · cached measurements</span></footer>
+</main>
+<script>
+'use strict';
+const D=/*DATA*/;
+const $=id=>document.getElementById(id), pct=(n,k=2)=> n==null?'—':(100*Number(n)).toFixed(k)+'%';
+const pp=n=>(n>0?'+':'')+(n*100).toFixed(3)+' pp', secs=n=>Number(n).toFixed(1)+' s';
+const title=r=>r.optimizer+' '+r.lr0+(r.scope==='primary'?'':' *');
+const labels=['Elapsed seconds','Validation mAP50–95','Validation mAP50','Precision','Recall','Training box loss','Validation box loss','Learning rate','Training classification loss','Validation classification loss','Training DFL','Validation DFL'];
+const notes=['','Mean of ten AP scores at label IoUs from 0.50 to 0.95. Each AP summarizes precision over recall as the confidence cutoff changes.','AP at a minimum label IoU of 0.50. One class is evaluated.','Fraction of retained predictions that match. YOLO reports precision at a cutoff chosen using the smoothed F1 curve.','Fraction of labels matched at the cutoff chosen using the smoothed F1 curve.','Training loss for the box coordinates. Lower values indicate a smaller penalty.','Box loss on validation images.','Recorded learning rate for parameter group 0 at epoch end. The warmup takes place within epoch 1.','Training loss for class scores.','Validation loss for class scores.','Distribution focal loss for the predicted box boundaries.','Distribution focal loss evaluated on validation images.'];
+const colors={adamw_0001:'#7650ab',sgd_0001:'#b34373',adamw_001:'#087965',sgd_001:'#d05619',adamw_01:'#2a6dbe',sgd_01:'#916312'};
+const color=r=>colors[r.condition];
+const fill=(id,vals)=>$(id).replaceChildren(...vals.map(([key,label])=>new Option(label,key)));
+fill('measure',labels.map((n,i)=>[i,n]).slice(1));
+const table=(headers,rows)=>'<table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(line=>'<tr>'+line.map((x,k)=>'<td data-col="'+headers[k]+'">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const cell=(label,n,unit='')=>'<div class="cell"><div class="meta">'+label+'</div><div class="stat">'+n+'</div><small>'+unit+'</small></div>';
+const format=(v,i)=>i<=4?pct(v,3):i===7?Number(v.toPrecision(4)).toString():v.toFixed(4);
+const swatch=r=>'<i class="swatch" style="border-color:'+color(r)+';border-bottom-style:'+(r.optimizer==='SGD'?'dashed':'solid')+'"></i>'+title(r);
+const query={a:r=>r.optimizer==='AdamW'&&r.scope==='primary',s:r=>r.optimizer==='SGD'&&r.scope==='primary',primary:r=>r.scope==='primary',all:()=>true,low:r=>r.lr0===.0001,high:r=>r.lr0===.01,shared:r=>r.lr0===.001};
+function plot(){
+ if($('curves').hidden)return;
+ const runs=D.runs.filter(query[$('pair').value]),i=+$('measure').value,t=+$('epoch').value-1,clock=$('axis').value==='seconds';
+ const svg=$('plot'),W=svg.clientWidth,H=svg.clientHeight;
+ if(!W)return;
+ const L=i===7?74:i>=5?66:54,R=18,T=16,B=36,dx=W-L-R,dy=H-T-B;
+ const values=runs.flatMap(r=>r.h.map(v=>v[i])),max=Math.max(...values),min=Math.min(...values);
+ $('loglabel').hidden=i<=4||min<=0;
+ const log=!$('loglabel').hidden&&$('logarithm').checked;
+ const scale=Math.pow(10,Math.floor(Math.log10(max||1))-1);
+ const top=log?Math.log10(max)+.06:Math.ceil((max*1.05||1)/scale)*scale;
+ const low=log?Math.log10(min)-.06:i<=4||i===7?0:Math.max(0,Math.floor(min*.93/scale)*scale);
+ const end=clock?Math.ceil(Math.max(...runs.map(r=>r.h[14][0]))/50)*50:15;
+ const x=(row,k)=>L+dx*(clock?row[0]/end:k/14),y=v=>T+dy*(top-(log?Math.log10(v):v))/(top-low);
+ const num=v=>i<=4?pct(v,1):Number((log?10**v:v).toPrecision(3)).toString();
+ const text=(a,b,v,anchor)=>'<text x="'+a+'" y="'+b+'" fill="#556d65" font-size="12" text-anchor="'+anchor+'">'+v+'</text>';
+ const line=(x1,y1,x2,y2,c,d='')=>'<line x1="'+x1+'" x2="'+x2+'" y1="'+y1+'" y2="'+y2+'" stroke="'+c+'" stroke-dasharray="'+d+'"/>';
+ let html='';
+ for(let j=0;j<=4;j++){
+   let yy=T+dy*j/4;
+   html+=line(L,yy,W-R,yy,'#d9e4dd')+text(L-8,yy+4,num(top-(top-low)*j/4),'end');
+ }
+ const ticks=clock?[0,.2,.4,.6,.8,1].map(d=>Math.round(d*end)):W<480?[1,4,7,10,13,15]:[1,3,5,7,9,11,13,15];
+ for(const j of ticks)html+=text(x([j],j-1),H-12,j,'middle');
+ if(!clock) html+=line(x([],t),T,x([],t),H-B,'#7e9a8e','4 4');
+ for(const r of runs){
+   const path=r.h.map((row,k)=>x(row,k)+','+y(row[i])).join(' ');
+   html+='<polyline fill="none" stroke-linejoin="round" stroke-width="2.8" stroke="'+color(r)+'" points="'+path+'" '+(r.optimizer==='SGD'?'stroke-dasharray="7 4"':'')+'/>';
+ }
+ for(const r of runs){
+   const row=r.h[t];
+   html+='<circle cx="'+x(row,t)+'" cy="'+y(row[i])+'" r="5.5" fill="'+color(r)+'" stroke="white" stroke-width="1.8"/>';
+ }
+ svg.innerHTML=html;svg.setAttribute('aria-label',labels[i]+' by '+(clock?'time':'epoch'));
+ $('legend').innerHTML=runs.map(r=>'<span>'+swatch(r)+'</span>').join('');
+ $('scope').textContent=runs.some(r=>r.scope!=='primary')?'Includes supplemental':'Primary runs';
+ $('ep').textContent=(t+1)+' / 15';$('prev').disabled=t===0;$('next').disabled=t===14;
+ $('snap').textContent='Epoch '+(t+1);
+ $('snapshot').innerHTML=table(['Run','Value','Elapsed'],runs.map(r=>[title(r),'<b>'+format(r.h[t][i],i)+'</b>',secs(r.h[t][0])]));
+ $('measureNote').textContent=notes[i];
+ const diff=runs[0].h[t][i]-runs[1].h[t][i];
+ $('gap').hidden=runs.length!==2;
+ $('gap').innerHTML='<div class="meta">First row minus second</div><div class="stat">'+(i<=4?pp(diff):Number(diff.toPrecision(5)))+'</div><small>'+(i<=4?'pp = percentage points':labels[i])+'</small>';
+}
+for(const k of ['measure','pair','axis','epoch','logarithm'])$(k).oninput=plot;
+for(const k of ['prev','next'])$(k).onclick=()=>{$('epoch').value=Number($('epoch').value)+(k==='prev'?-1:1);plot()};
+$('plot').onclick=e=>{
+ if($('axis').value==='seconds')return;
+ const L=$('measure').value==='7'?74:+$('measure').value>=5?66:54;
+ $('epoch').value=1+Math.round((e.clientX-$('plot').getBoundingClientRect().left-L)/($('plot').clientWidth-L-18)*14);plot();
+};
+new ResizeObserver(plot).observe($('plot'));
+function grid(){
+ const v=$('tableview').value,runs=D.runs;
+ let h, rows, note;
+ $('batchlabel').hidden=v!=='step';
+ if(v==='final'){
+   h=['Run','Scope','mAP50–95','mAP50','Precision','Recall','Wall time'];
+   rows=runs.map(r=>[title(r),r.scope,...[r.final_map,r.map50,r.precision,r.recall].map(x=>pct(x,3)),secs(r.wall_seconds)]);
+   note='Epoch 15 training logs. Precision and recall use YOLO’s F1-based cutoff for each run. Time includes the training call and excludes queue time.';
+ }else if(v==='windows'){
+   h=['Run','Scope','Epochs 1–5','All 15','Epochs 11–15','Epoch 15'];
+   rows=runs.map(r=>[title(r),r.scope,...[r.early_map,r.mean_map,r.late_map,r.final_map].map(x=>pct(x,3))]);
+   note='Arithmetic means of per-epoch validation mAP50–95. Epochs from a single run are related measurements. Selection uses only epoch 15.';
+ }else if(v==='step'){
+   h=['Optimizer','Initial rate','Gradient norm','Update norm','Relative step','Alignment','Loss before','Loss after'];
+   rows=D.steps.filter(r=>r.batch===$('batch').value).map(r=>[r.optimizer,r.lr,...['clipped_grad_l2','update_l2','relative_step','cosine_negative_gradient','loss_before','loss_after'].map(k=>Number(r[k]).toPrecision(5))]);
+   note='Training only · each optimizer starts fresh with the same parameters and clipped gradient on eight images. Relative step is the update norm divided by the weight norm. Alignment is the cosine with the negative gradient. No warmup or additional augmentation in this probe.';
+ }else if(v==='matches'){
+   h=['Rate','Ball size','Frames','Both','AdamW only','SGD only','Neither'];
+   rows=D.pairs.map(r=>[r.lr0,r.size,r.n,r.both,r.adamw_only,r.sgd_only,r.neither]);
+   note='Same validation frames for each pair. At least one box must match the label at IoU ≥ 0.50 and confidence ≥ 0.25. Inference size 416, NMS 0.70. All includes both tiny and larger balls.';
+ }else if(v==='pairs'){
+   h=['Initial rate','Comparison','Epochs 1–5','All 15','Epochs 11–15','Epoch 15','Wall time'];
+   rows=[0,2,4].map(k=>{const a=runs[k],b=runs[k+1];return [a.lr0,k===2?'Primary':'Supplemental',...['early_map','mean_map','late_map','final_map'].map(f=>pp(a[f]-b[f])),secs(a.wall_seconds-b.wall_seconds)]});
+   note='AdamW minus SGD at the same initial rate. Score differences use percentage points. Each condition has one training seed.';
+ }else{
+   h=['Run','Size','NMS','Boxes','Matches','Precision','Recall','Tiny'];
+   rows=D.fixed.map(f=>[title(runs.find(r=>r.condition===f.condition)),f.size,f.nms,f.predictions,f.matched,f.precision?pct(f.precision):'—',pct(f.recall),f.tiny_found+' / '+f.tiny_labeled]);
+   note='Validation predictions at confidence ≥ 0.25 and label IoU ≥ 0.50. These use predict on individual frames. Size and NMS changes apply only during inference.';
+ }
+ $('matrix').innerHTML=table(h,rows);$('gridnote').textContent=note;
+}
+$('tableview').onchange=grid;$('batch').onchange=grid;
+const a=D.audit;
+$('audit').textContent=a.source_frames.toLocaleString('en-US')+' source names · '+a.eligible_sources.toLocaleString('en-US')+' with five-digit suffixes · '+a.unique_prepared_frames.toLocaleString('en-US')+' sampled frames. '+a.groups_in_multiple_splits+' shared filename groups and '+a.jpg_hashes_in_multiple_splits+' identical JPEGs across splits.';
+const ids=Object.keys(D.frames);
+fill('frame',ids.map(k=>[k,k]));
+if(D.photos)$('frame').value='Image0204_772_00009';
+fill('model',D.runs.map(r=>[r.condition,title(r)]));
+$('model').value=D.selected;
+$('zoom').checked=!D.photos;
+$('ftitle').textContent=D.photos?'Validation frame inspector':'Validation box geometry';
+$('source').textContent=D.photos?'Cached model predictions · 300 validation frames · no live inference':'Four validation examples · measured positions on a grid · photos omitted';
+let redraw=0;
+function inspect(){
+ const id=$('frame').value, f=D.frames[id],gt=f.gt;
+ const zoom=$('zoom').checked, threshold=Number($('conf').value)/100;
+ $('co').textContent=threshold.toFixed(2);
+ const selected=$('model').value===D.selected;
+ if(!selected)$('variant').value='416_7';
+ $('variant').disabled=!selected;
+ const key=$('model').value+'_'+$('variant').value;
+ const keep=r=>r.preds[key].filter(b=>b[4]>=threshold).slice(0,$('one').checked?1:Infinity);
+ const boxes=keep(f),match=boxes.findIndex(b=>b[5]>=.50);
+ const canvas=$('photo'),ctx=canvas.getContext('2d'),generation=++redraw;
+ const span=zoom?Math.min(416,Math.max(48,Math.max(gt[2]-gt[0],gt[3]-gt[1])*3.2)):416;
+ const x0=Math.max(0,Math.min(416-span,(gt[0]+gt[2]-span)/2)),y0=Math.max(0,Math.min(416-span,(gt[1]+gt[3]-span)/2));
+ const scale=1000/span, pos=x=>scale*(x-x0), py=y=>scale*(y-y0);
+ function render(img){
+   if(generation!==redraw)return;
+   ctx.fillStyle='#123930';ctx.fillRect(0,0,1000,1000);
+   if(img){
+      ctx.imageSmoothingEnabled=!zoom;
+      ctx.drawImage(img,x0,y0,span,span,0,0,1000,1000);
+   }else{
+      ctx.fillStyle='#345348';
+      for(let x=0;x<1000;x+=50)for(let y=0;y<1000;y+=50)ctx.fillRect(x,y,3,3);
+   }
+   function outline(b,c,dashed){
+     ctx.setLineDash(dashed?[16,10]:[]);
+     for(const [col,w] of [['#09241ccc',9],[c,5]]){
+        ctx.lineWidth=w;ctx.strokeStyle=col;
+        ctx.strokeRect(pos(b[0]),py(b[1]),(b[2]-b[0])*scale,(b[3]-b[1])*scale);
+     }
+     ctx.setLineDash([]);
+   }
+   boxes.forEach((b,k)=>outline(b,k===match?'#3de9ff':'#ff9450',false));
+   outline(gt,'#d3ff53',true);
+   ctx.font='bold 28px sans-serif';
+   if(!zoom && boxes.length>2){canvas.dataset.done=String(generation);return;}
+   let occupied=[];
+   boxes.forEach((b,k)=>{
+     let x=Math.max(0,Math.min(936,pos(b[0]))),y=Math.max(0,py(b[1])-46);
+     if(!zoom){ x=Math.max(0,Math.min(940,pos(b[0])-65)); }
+     if(py(b[3])<0||pos(b[2])<0||pos(b[0])>1000||py(b[1])>1000)return;
+     while(occupied.some(v=>Math.abs(v[0]-x)<64&&Math.abs(v[1]-y)<44)){
+       if(x<870)x+=64;else y+=46;
+     }
+     occupied.push([x,y]);ctx.fillStyle=k===match?'#3de9ff':'#ff9450';ctx.fillRect(x,y,56,40);ctx.fillStyle='#0b2923';ctx.fillText(k+1,x+11,y+30);
+   });
+   canvas.dataset.done=String(generation);
+ }
+ if(D.photos){const img=new Image();img.onload=()=>render(img);img.src=f.photo}else render(null);
+ $('dims').textContent='Label '+Math.round(gt[2]-gt[0])+' × '+Math.round(gt[3]-gt[1])+' px'+(f.tiny?' · tiny':'');
+ $('verdict').textContent=match<0?'Missed label':'Match on box '+(match+1);
+ $('boxes').innerHTML=boxes.length?table(['Box','Confidence','Label IoU','Counted as'],boxes.map((b,k)=>['#'+(k+1),b[4].toFixed(3),b[5].toFixed(3),k===match?'Match':'False positive'])):'<small>No retained predictions.</small>';
+ if(D.photos){
+   let hits=0,total=0,tiny=0;
+   for(const r of Object.values(D.frames)){
+     const b=keep(r),ok=b.some(v=>v[5]>=.50);
+     total+=b.length;hits+=Number(ok);tiny+=Number(ok&&r.tiny);
+   }
+   $('aggregate').innerHTML='<h3 class="line">All 300 validation frames</h3><div class="summary">'+cell('Precision',total?pct(hits/total,1):'—',hits+' / '+total+' boxes')+cell('Recall',pct(hits/300,1),hits+' / 300 balls')+cell('Tiny recall',pct(tiny/87,1),tiny+' / 87 balls')+'</div>';
+ }else{$('aggregate').innerHTML=''}
+ $('frameNote').textContent='Minimum label IoU 0.50. '+(selected?'The 640 px setting resizes the 416 px export.':'Alternative inference settings were measured only for the locked model.')+(zoom?' Zoom can hide distant boxes.':'');
+}
+for(const id of ['frame','model','variant','conf','one','zoom'])$(id).oninput=inspect;
+for(const id of ['back','forward'])$(id).onclick=()=>{$('frame').selectedIndex=($('frame').selectedIndex+(id==='back'?-1:1)+ids.length)%ids.length;inspect()};
+function report(){
+ const t=D.test;
+ if(!t){$('report').innerHTML='<div class="panel">No held-out report in this build.</div>';return}
+ const run=D.runs.find(r=>r.condition===t.condition);
+ const data=Object.entries(t.ap_by_iou);
+ const bars=data.map(([k,v])=>'<div class="bar"><b>'+pct(v,1)+'</b><i style="height:'+v*238+'px"></i><span>'+k+'</span></div>').join('');
+ $('report').innerHTML='<div class="stack"><div class="panel stack"><div class="spread"><h2>'+title(run)+' · epoch '+t.epoch+'</h2><span class="flag">'+t.images+' images · '+t.instances+' labeled balls</span></div><div class="summary">'+cell('mAP50–95',pct(t.map50_95))+cell('mAP50',pct(t.map50))+cell('Precision',pct(t.precision))+cell('Recall',pct(t.recall))+cell('Tiny recall',t.labeled?pct(t.found/t.labeled):'—',t.found+' / '+t.labeled+' tiny balls')+'</div></div><div class="panel stack"><h2>Test AP by minimum label IoU</h2><div class="bars">'+bars+'</div><p class="note">Each AP summarizes one precision–recall curve. mAP50–95 averages the ten AP values. Precision and recall use YOLO’s F1-based cutoff on this split. Tiny recall uses a separate prediction pass at confidence 0.25.</p></div></div>';
+}
+function page(id){
+ for(const b of document.querySelectorAll('nav button')){
+   const current=b.dataset.page===id;
+   b.setAttribute('aria-pressed',String(current));$(b.dataset.page).hidden=!current;
+ }
+ if(id==='curves')plot();
+ if(id==='grid')grid();
+ if(id==='frames')inspect();
+ if(id==='test')report();
+}
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>page(b.dataset.page);
+page('curves');
+</script>
+</body></html>
