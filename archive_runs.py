@@ -1,4 +1,4 @@
-"""Copy primary and supplemental epoch logs and portable metadata only, without any weights."""
+"""Copy all six epoch logs and portable metadata only, without any weights."""
 
 import argparse
 import csv
@@ -12,8 +12,8 @@ p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("--work", type=Path, required=True)
 args = p.parse_args()
 work = args.work.resolve()
-lock = json.loads((ROOT / "results/test_lock.json").read_text())
-for condition in lock["primary_candidates"] + lock["supplemental_only"]:
+settings = json.loads((ROOT / "settings.json").read_text())
+for condition in settings["runs"]:
     name = condition + "_s243"
     src = work / "runs" / name
     meta = json.loads((src / "experiment.json").read_text())

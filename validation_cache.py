@@ -13,8 +13,7 @@ import numpy as np
 from ultralytics import YOLO
 
 ROOT = Path(__file__).resolve().parent
-PRIMARY = list(json.loads((ROOT / "settings.json").read_text())["runs"])
-EXTRA = ["sgd_0001", "adamw_01"]
+RUNS = list(json.loads((ROOT / "settings.json").read_text())["runs"])
 
 
 def label(work, stem):
@@ -94,7 +93,7 @@ def main(work):
     folder.mkdir(parents=True, exist_ok=True)
     summary = []
     selected = json.loads((ROOT / "results/test_lock.json").read_text())["choice"]["condition"]
-    for name in PRIMARY + EXTRA:
+    for name in RUNS:
         for size, nms in [(416, 0.7), (640, 0.7), (416, 0.4)] if name == selected else [(416, 0.7)]:
             rows = collect(work, name, size, nms)
             key = f"{name}_{size}_{round(nms * 10)}"

@@ -22,8 +22,7 @@ def read_one(name):
     expected = dict(CONFIG["common"], seed=243, name=name + "_s243", data="data/full.yaml")
     assert all(opt[k] == v for k, v in expected.items()), name
     assert meta["split_sha256"] == LOCK["choice"]["split_sha256"]
-    if name in CONFIG["runs"]:
-        assert [opt["optimizer"], opt["lr0"]] == CONFIG["runs"][name]
+    assert [opt["optimizer"], opt["lr0"]] == CONFIG["runs"][name]
     with (folder / "results.csv").open() as f:
         history = [{k.strip(): float(v) for k, v in r.items()} for r in csv.DictReader(f)]
     assert [r["epoch"] for r in history] == list(range(1, 16))
@@ -43,10 +42,18 @@ def write_csv(path, rows):
 
 def collect():
     assert sha256((OUT / "split.csv").read_bytes()).hexdigest() == LOCK["choice"]["split_sha256"]
-    assert sha256((ROOT / "settings.json").read_bytes()).hexdigest() == LOCK["settings_sha256"]
-    assert sha256((OUT / "validation.csv").read_bytes()).hexdigest() == LOCK["validation_sha256"]
+    # The original choice predates completion of the grid. Verify its exact inputs.
+    if "candidates" in LOCK:
+        settings, scores = ROOT / "settings.json", OUT / "validation.csv"
+        assert LOCK["candidates"] == list(CONFIG["runs"])
+    else:
+        snapshot = OUT / "at_selection"
+        settings, scores = snapshot / "settings.json", snapshot / "validation.csv"
+        assert (OUT / "validation.csv").read_bytes().startswith(scores.read_bytes())
+    assert sha256(settings.read_bytes()).hexdigest() == LOCK["settings_sha256"]
+    assert sha256(scores.read_bytes()).hexdigest() == LOCK["validation_sha256"]
     assert json.loads((OUT / "selection.json").read_text()) == LOCK["choice"]
-    names = LOCK["primary_candidates"] + LOCK["supplemental_only"]
+    names = list(CONFIG["runs"])
     assert len(set(names)) == 6
     table, histories = [], {}
     for name in names:
@@ -69,7 +76,6 @@ def collect():
                 optimizer=opt["optimizer"],
                 lr0=lr,
                 seed=opt["seed"],
-                scope="primary" if name in CONFIG["runs"] else "supplemental",
                 job=meta["job"],
                 wall_seconds=meta["wall_seconds"],
                 early_map=mean(r[MAP] for r in h[:5]),

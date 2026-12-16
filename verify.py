@@ -18,7 +18,9 @@ def main():
     grid, histories = collect()
     assert len(histories) == 6
     assert [{k: str(v) for k, v in r.items()} for r in grid] == read("grid.csv")
-    for r in read("validation.csv"):
+    scores = read("validation.csv")
+    assert [r["condition"] for r in scores] == list(histories)
+    for r in scores:
         row = histories[r["condition"]][-1]
         assert all(float(v) == row[k] for k, v in r.items() if k.startswith("metrics/"))
     audit = json.loads((OUT / "audit.json").read_text())
@@ -28,6 +30,12 @@ def main():
     assert audit["groups_in_multiple_splits"] == audit["jpg_hashes_in_multiple_splits"] == 0
     fixed = read("fixed.csv")
     assert len(fixed) == 8
+    tiny = read("val_tiny.csv")
+    assert [r["condition"] for r in tiny] == list(histories)
+    for r in tiny:
+        entry = next(f for f in fixed if f["condition"] == r["condition"]
+                     and f["size"] == "416" and f["nms"] == "0.7")
+        assert r["found"] == entry["tiny_found"] and r["labeled"] == entry["tiny_labeled"]
     for f in fixed:
         total, matched = int(f["predictions"]), int(f["matched"])
         assert matched + int(f["false_positive"]) == total

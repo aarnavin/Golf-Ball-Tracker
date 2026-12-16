@@ -1,4 +1,4 @@
-"""Record the original four-way choice in a fresh experiment before new comparisons.
+"""Record the validation winner before evaluating the held-out test set.
 
 Never overwrites an existing lock. The archived lock belongs to the historical run.
 """
@@ -26,25 +26,24 @@ def lock_selection(work):
     if [r["condition"] for r in rows] != list(settings["runs"]) or any(
         r["seed"] != "243" for r in rows
     ):
-        raise ValueError("Expected one seed-243 row per primary configuration")
+        raise ValueError("Expected one seed-243 row per configuration")
     winner = min(rows, key=lambda r: (-float(r["metrics/mAP50-95(B)"]), r["condition"]))[
         "condition"
     ]
     if choice["condition"] != winner or choice["seeds"] != [243] or choice["epoch"] != 15:
-        raise ValueError("Selection differs from the primary criterion")
+        raise ValueError("Selection differs from the validation ranking")
     if choice["split_sha256"] != sha256(work / "data/split.csv"):
         raise ValueError("Split changed")
     relative = winner + "_s243/weights/last.pt"
     lock = dict(
         created_utc=datetime.now(timezone.utc).isoformat(),
-        primary_candidates=list(settings["runs"]),
+        candidates=list(settings["runs"]),
         choice=choice,
         checkpoint=relative,
         last_sha256=sha256(work / "runs" / relative),
         validation_sha256=sha256(OUT / "validation.csv"),
         settings_sha256=sha256(ROOT / "settings.json"),
-        supplemental_only=["sgd_0001", "adamw_01"],
-        plan="One held-out evaluation of the original four-way winner using final weights, default validation NMS 0.70 and the existing tiny-ball rule. Extra cells are for validation comparisons only. No selection changes based on any diagnostics or test scores.",
+        plan="One held-out evaluation of the validation winner using final weights, default validation NMS 0.70 and the existing tiny-ball rule. No selection changes based on any diagnostics or test scores.",
     )
     with path.open("x") as f:
         json.dump(lock, f, indent=2)

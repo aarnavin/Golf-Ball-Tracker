@@ -92,8 +92,10 @@ def check_test_lock(work, out, choice):
     lock = json.loads((out / "test_lock.json").read_text())
     if choice != lock["choice"] or choice["seeds"] != [243] or choice["epoch"] != 15:
         raise ValueError("Selection changed after the test plan was recorded")
-    if lock["primary_candidates"] != list(CONFIG["runs"]):
-        raise ValueError("Primary comparison changed")
+    if (out / "test_tiny.csv").exists() or (out / "test.json").exists():
+        raise FileExistsError("A test evaluation is already recorded")
+    if lock.get("candidates") != list(CONFIG["runs"]):
+        raise ValueError("Run list differs from the recorded test plan")
     if lock["validation_sha256"] != sha256(out / "validation.csv"):
         raise ValueError("Validation scores changed")
     if lock["settings_sha256"] != sha256(ROOT / "settings.json"):
@@ -101,8 +103,6 @@ def check_test_lock(work, out, choice):
     relative = f'{choice["condition"]}_s243/weights/last.pt'
     if relative != lock["checkpoint"] or sha256(work / "runs" / relative) != lock["last_sha256"]:
         raise ValueError("Final checkpoint differs from the locked model")
-    if (out / "test_tiny.csv").exists() or (out / "test.json").exists():
-        raise FileExistsError("A test evaluation is already recorded")
     return lock
 
 

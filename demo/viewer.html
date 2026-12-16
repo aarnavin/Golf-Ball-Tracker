@@ -41,9 +41,8 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
 <div class="spread intro"><div><div class="eyebrow">01 &nbsp; Training and validation</div><h1>Optimization over 15 epochs</h1><p class="sub">YOLO11n &nbsp;·&nbsp; 1,500 training frames &nbsp;·&nbsp; 300 validation frames &nbsp;·&nbsp; batch 8 &nbsp;·&nbsp; 416 px</p></div>
 <label class="picker">Compare<select id="pair">
 <option value="shared">AdamW vs SGD · 0.001</option>
-<option value="a">AdamW · two primary rates</option>
-<option value="s">SGD · two primary rates</option>
-<option value="primary">All four primary runs</option>
+<option value="a">AdamW · all three rates</option>
+<option value="s">SGD · all three rates</option>
 <option value="low">AdamW vs SGD · 0.0001</option>
 <option value="high">AdamW vs SGD · 0.01</option>
 <option value="all">All six runs</option></select></label></div>
@@ -53,17 +52,17 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
 <svg class="plot" id="plot" role="img" aria-label="Measurement by epoch"></svg>
 <div class="row"><button id="prev" class="thin" aria-label="Earlier epoch">−</button><input type="range" id="epoch" min="1" max="15" value="15" aria-label="Selected epoch"><button id="next" class="thin" aria-label="Later epoch">+</button><output id="ep">15 / 15</output></div>
 </article><aside class="panel readout">
-<div class="spread"><h2 id="snap">Epoch 15</h2><span class="flag" id="scope"></span></div>
+<div class="spread"><h2 id="snap">Epoch 15</h2><span class="flag" id="runCount"></span></div>
 <div class="rows" id="snapshot"></div>
 <div class="note" id="measureNote"></div>
 <div id="gap" class="cell"></div>
-<details class="push"><summary>Measurement details</summary><p>Epoch time is cumulative from the training CSV. The run table uses full wall time inside model.train. A dashed line denotes SGD. An asterisk marks a supplemental run.</p><p>The primary comparison uses the last row of each 15-epoch history. Moving the slider only changes this view.</p></details>
+<details class="push"><summary>Measurement details</summary><p>Epoch time is cumulative from the training CSV. The run table uses full wall time inside model.train. A dashed line denotes SGD.</p><p>Final scores use epoch 15 for each run. Moving the slider only changes this view.</p></details>
 </aside></div></section>
 <section id="grid" hidden>
-<div class="spread intro"><div><div class="eyebrow">02 &nbsp; Matched comparisons</div><h1>Optimizer × initial learning rate</h1><p class="sub">The two supplemental runs are excluded from model selection.</p></div><label class="picker">Table<select id="tableview"><option value="final">Final validation</option><option value="windows">Epoch averages</option><option value="fixed">Fixed confidence · 0.25</option><option value="pairs">Optimizer differences</option><option value="matches">Matches on the same frames</option><option value="step">Single-update probe</option></select></label></div>
+<div class="spread intro"><div><div class="eyebrow">02 &nbsp; Matched comparisons</div><h1>Optimizer × initial learning rate</h1><p class="sub">Compare AdamW and SGD at each of three starting rates.</p></div><label class="picker">Table<select id="tableview"><option value="final">Final validation</option><option value="windows">Epoch averages</option><option value="fixed">Fixed confidence · 0.25</option><option value="pairs">Optimizer differences</option><option value="matches">Matches on the same frames</option><option value="step">Single-update probe</option></select></label></div>
 <div class="panel stack"><label id="batchlabel" hidden class="picker">Training batch<select id="batch"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><div class="rows" id="matrix"></div><p class="note" id="gridnote"></p></div>
 <div class="grid two" style="margin-top:16px">
-<div class="panel stack"><h2>Training controls</h2><p class="copy">Common pretrained weights · seed 243 · 416 px · batch 8 · 15 epochs · one warmup epoch · linear learning-rate schedule · no mixed precision · NVIDIA TITAN Xp.</p><p class="copy">Primary runs have two learning rates per optimizer. The supplemental runs complete the grid at the same training budget.</p></div>
+<div class="panel stack"><h2>Training controls</h2><p class="copy">Common pretrained weights · seed 243 · 416 px · batch 8 · 15 epochs · one warmup epoch · linear learning-rate schedule · no mixed precision · NVIDIA TITAN Xp.</p><p class="copy">Each run starts independently from the same weights. Adjacent learning rates differ by a factor of ten.</p></div>
 <div class="panel stack"><h2>Split audit</h2><p id="audit" class="copy"></p><p class="copy">Frame groups are inferred from filenames. Original video IDs are unverified.</p></div></div>
 </section>
 <section id="frames" hidden>
@@ -83,7 +82,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
 <details><summary>How matches are counted</summary><p>At most one prediction per frame is a match. The first box in descending confidence order with label IoU ≥ 0.50 gets credit. NMS filters predictions against other predictions before matching. Tiny means the label’s shorter side is at most 10 original pixels. The zoom is for display only.</p></details>
 </aside></div>
 </section>
-<section id="test" hidden><div class="intro"><div class="eyebrow">04 &nbsp; Held-out evaluation</div><h1>Locked final checkpoint</h1><p class="sub">Highest epoch-15 validation mAP50–95 among the four primary configurations. The checkpoint and inference settings were fixed before testing.</p></div><div id="report"></div></section>
+<section id="test" hidden><div class="intro"><div class="eyebrow">04 &nbsp; Held-out evaluation</div><h1>Locked final checkpoint</h1><p class="sub">The checkpoint and inference settings were fixed before testing.</p></div><div id="report"></div></section>
 <footer><span>Anna Gaming · golfBall v1 · Roboflow Universe · CC BY 4.0</span><span id="offline">Offline · cached measurements</span></footer>
 </main>
 <script>
@@ -91,7 +90,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
 const D=/*DATA*/;
 const $=id=>document.getElementById(id), pct=(n,k=2)=> n==null?'—':(100*Number(n)).toFixed(k)+'%';
 const pp=n=>(n>0?'+':'')+(n*100).toFixed(3)+' pp', secs=n=>Number(n).toFixed(1)+' s';
-const title=r=>r.optimizer+' '+r.lr0+(r.scope==='primary'?'':' *');
+const title=r=>r.optimizer+' '+r.lr0;
 const labels=['Elapsed seconds','Validation mAP50–95','Validation mAP50','Precision','Recall','Training box loss','Validation box loss','Learning rate','Training classification loss','Validation classification loss','Training DFL','Validation DFL'];
 const notes=['','Mean of ten AP scores at label IoUs from 0.50 to 0.95. Each AP summarizes precision over recall as the confidence cutoff changes.','AP at a minimum label IoU of 0.50. One class is evaluated.','Fraction of retained predictions that match. YOLO reports precision at a cutoff chosen using the smoothed F1 curve.','Fraction of labels matched at the cutoff chosen using the smoothed F1 curve.','Training loss for the box coordinates. Lower values indicate a smaller penalty.','Box loss on validation images.','Recorded learning rate for parameter group 0 at epoch end. The warmup takes place within epoch 1.','Training loss for class scores.','Validation loss for class scores.','Distribution focal loss for the predicted box boundaries.','Distribution focal loss evaluated on validation images.'];
 const colors={adamw_0001:'#7650ab',sgd_0001:'#b34373',adamw_001:'#087965',sgd_001:'#d05619',adamw_01:'#2a6dbe',sgd_01:'#916312'};
@@ -102,7 +101,7 @@ const table=(headers,rows)=>'<table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>'
 const cell=(label,n,unit='')=>'<div class="cell"><div class="meta">'+label+'</div><div class="stat">'+n+'</div><small>'+unit+'</small></div>';
 const format=(v,i)=>i<=4?pct(v,3):i===7?Number(v.toPrecision(4)).toString():v.toFixed(4);
 const swatch=r=>'<i class="swatch" style="border-color:'+color(r)+';border-bottom-style:'+(r.optimizer==='SGD'?'dashed':'solid')+'"></i>'+title(r);
-const query={a:r=>r.optimizer==='AdamW'&&r.scope==='primary',s:r=>r.optimizer==='SGD'&&r.scope==='primary',primary:r=>r.scope==='primary',all:()=>true,low:r=>r.lr0===.0001,high:r=>r.lr0===.01,shared:r=>r.lr0===.001};
+const query={a:r=>r.optimizer==='AdamW',s:r=>r.optimizer==='SGD',all:()=>true,low:r=>r.lr0===.0001,high:r=>r.lr0===.01,shared:r=>r.lr0===.001};
 function plot(){
  if($('curves').hidden)return;
  const runs=D.runs.filter(query[$('pair').value]),i=+$('measure').value,t=+$('epoch').value-1,clock=$('axis').value==='seconds';
@@ -138,7 +137,7 @@ function plot(){
  }
  svg.innerHTML=html;svg.setAttribute('aria-label',labels[i]+' by '+(clock?'time':'epoch'));
  $('legend').innerHTML=runs.map(r=>'<span>'+swatch(r)+'</span>').join('');
- $('scope').textContent=runs.some(r=>r.scope!=='primary')?'Includes supplemental':'Primary runs';
+ $('runCount').textContent=runs.length+' of '+D.runs.length+' runs';
  $('ep').textContent=(t+1)+' / 15';$('prev').disabled=t===0;$('next').disabled=t===14;
  $('snap').textContent='Epoch '+(t+1);
  $('snapshot').innerHTML=table(['Run','Value','Elapsed'],runs.map(r=>[title(r),'<b>'+format(r.h[t][i],i)+'</b>',secs(r.h[t][0])]));
@@ -160,12 +159,12 @@ function grid(){
  let h, rows, note;
  $('batchlabel').hidden=v!=='step';
  if(v==='final'){
-   h=['Run','Scope','mAP50–95','mAP50','Precision','Recall','Wall time'];
-   rows=runs.map(r=>[title(r),r.scope,...[r.final_map,r.map50,r.precision,r.recall].map(x=>pct(x,3)),secs(r.wall_seconds)]);
+   h=['Run','mAP50–95','mAP50','Precision','Recall','Wall time'];
+   rows=runs.map(r=>[title(r),...[r.final_map,r.map50,r.precision,r.recall].map(x=>pct(x,3)),secs(r.wall_seconds)]);
    note='Epoch 15 training logs. Precision and recall use YOLO’s F1-based cutoff for each run. Time includes the training call and excludes queue time.';
  }else if(v==='windows'){
-   h=['Run','Scope','Epochs 1–5','All 15','Epochs 11–15','Epoch 15'];
-   rows=runs.map(r=>[title(r),r.scope,...[r.early_map,r.mean_map,r.late_map,r.final_map].map(x=>pct(x,3))]);
+   h=['Run','Epochs 1–5','All 15','Epochs 11–15','Epoch 15'];
+   rows=runs.map(r=>[title(r),...[r.early_map,r.mean_map,r.late_map,r.final_map].map(x=>pct(x,3))]);
    note='Arithmetic means of per-epoch validation mAP50–95. Epochs from a single run are related measurements. Selection uses only epoch 15.';
  }else if(v==='step'){
    h=['Optimizer','Initial rate','Gradient norm','Update norm','Relative step','Alignment','Loss before','Loss after'];
@@ -176,8 +175,8 @@ function grid(){
    rows=D.pairs.map(r=>[r.lr0,r.size,r.n,r.both,r.adamw_only,r.sgd_only,r.neither]);
    note='Same validation frames for each pair. At least one box must match the label at IoU ≥ 0.50 and confidence ≥ 0.25. Inference size 416, NMS 0.70. All includes both tiny and larger balls.';
  }else if(v==='pairs'){
-   h=['Initial rate','Comparison','Epochs 1–5','All 15','Epochs 11–15','Epoch 15','Wall time'];
-   rows=[0,2,4].map(k=>{const a=runs[k],b=runs[k+1];return [a.lr0,k===2?'Primary':'Supplemental',...['early_map','mean_map','late_map','final_map'].map(f=>pp(a[f]-b[f])),secs(a.wall_seconds-b.wall_seconds)]});
+   h=['Initial rate','Epochs 1–5','All 15','Epochs 11–15','Epoch 15','Wall time'];
+   rows=[0,2,4].map(k=>{const a=runs[k],b=runs[k+1];return [a.lr0,...['early_map','mean_map','late_map','final_map'].map(f=>pp(a[f]-b[f])),secs(a.wall_seconds-b.wall_seconds)]});
    note='AdamW minus SGD at the same initial rate. Score differences use percentage points. Each condition has one training seed.';
  }else{
    h=['Run','Size','NMS','Boxes','Matches','Precision','Recall','Tiny'];

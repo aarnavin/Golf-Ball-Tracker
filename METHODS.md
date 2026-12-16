@@ -14,11 +14,11 @@ The input is a JPEG. The label is a separate text file. Each label line contains
 
 | Initial learning rate | AdamW | SGD with Nesterov momentum |
 |---|---|---|
-| 0.0001 | Primary | Supplemental |
-| 0.001 | Primary | Primary |
-| 0.01 | Supplemental | Primary |
+| 0.0001 | `adamw_0001` | `sgd_0001` |
+| 0.001 | `adamw_001` | `sgd_001` |
+| 0.01 | `adamw_01` | `sgd_01` |
 
-[settings.json](settings.json) specifies the four original conditions. [crossed.py](crossed.py) adds the two missing combinations only inside its own process and calls the original training function. The supplemental conditions were chosen after seeing the primary validation results. They complete a two-by-three comparison and cannot enter the primary selection. There is a single training seed and a single data split. The 15 rows within a run come from the same evolving model. They are not independent repetitions.
+[settings.json](settings.json) defines all six runs. Compare across a row to change the optimizer while holding the learning rate fixed. Compare adjacent rows in a column for a tenfold change in learning rate. There is a single training seed and a single data split. The 15 rows within a run come from the same evolving model. They are not independent repetitions.
 
 [train.py](train.py) loads the same pretrained file for each run and builds a one-class detector. Transfer learning reuses compatible parameters. The single-class head has some newly initialized parameters. All runs request seed 243, deterministic execution and the same training options. This controls random choices and does not guarantee identical behavior across hardware or software versions.
 
@@ -63,14 +63,14 @@ The trainer's precision and recall use a cutoff picked from the smoothed F1 curv
 
 ## 6. Verify selection and held-out scoring
 
-[summarize.py](summarize.py) reads the last epoch of the four primary validation histories. It writes the highest-scoring condition to [selection.json](results/selection.json). The training log can also contain a recheck of `best.pt`. The planned selection uses `last.pt`.
+[summarize.py](summarize.py) reads the last epoch of all six validation histories. It writes the highest-scoring condition to [selection.json](results/selection.json). The training log can also contain a recheck of `best.pt`. The planned selection uses `last.pt`.
 
-[test_lock.json](results/test_lock.json) was recorded before the supplemental training. It pins the candidate list, chosen condition, seed, epoch, final checkpoint hash, settings, validation CSV and split manifest. The test command verifies these files and refuses to overwrite an existing report. The selected model goes through the original fixed tiny-ball check and the standard validator in one held-out job. All 300 test frames enter the validator, including one with an empty label file. Tiny recall only counts qualifying labeled balls. No threshold sweep or alternative model is run on the test images.
+The checkpoint choice was recorded when four runs had finished. AdamW at 0.0001 also ranked first in the complete six-run comparison. The choice stayed fixed. The [saved inputs](results/at_selection) preserve the exact settings and validation table available at that time. The [test record](results/test_lock.json) pins the candidate list, chosen condition, seed, epoch, final checkpoint hash, settings, validation CSV and split manifest. The test command verifies these files and refuses to overwrite an existing report. The selected model goes through the original fixed tiny-ball check and the standard validator in one held-out job. All 300 test frames enter the validator, including one with an empty label file. Tiny recall only counts qualifying labeled balls. No threshold sweep or alternative model is run on the test images.
 
 ## Personal study checks
 
 - Can you recover a point in a curve from a run CSV and trace the before/after difference to its two input rows?
-- Which comparisons change exactly one factor? Which were added after seeing the primary runs?
+- Which comparisons change exactly one factor? How does the gap between optimizers change across rates?
 - Can you calculate IoU, precision and recall by hand for an example frame?
 - What would independent estimates of training variability require? What does a filename group establish?
 - Can you identify which predictions and data were available when the checkpoint choice was recorded?

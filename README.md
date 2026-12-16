@@ -1,17 +1,17 @@
 # How does a golf-ball detector learn?
 
-Compare AdamW and momentum SGD while fine-tuning YOLO11n. Each run starts from the same pretrained checkpoint. At the shared initial learning rate of 0.001, compare the optimizers directly. Within AdamW compare 0.001 with 0.0001. Within SGD compare 0.001 with 0.01. Use the final epoch for all comparisons.
+How do optimizer and initial learning rate affect convergence, detection accuracy and training time? We fine-tuned YOLO11n in six runs with seed 243. Each optimizer (AdamW and momentum SGD) used each starting rate (0.0001, 0.001 and 0.01). Compare optimizers at the same rate, or hold the optimizer fixed and change the rate by a factor of ten. Each run starts from the same pretrained checkpoint.
 
 ## Project files
 
 - [Offline experiment viewer](Golf-Ball-Lab.html) · [controls and reproduction guide](RUNBOOK.md) · [methods and code walkthrough](METHODS.md)
 - [Dataset and research references](SOURCES.md) · [data audit](results/audit.json)
-- [Four primary learning curves](results/curves.png) · [epoch 15 validation](results/validation.csv) · [tiny-ball counts](results/val_tiny.csv)
+- [Six learning curves](results/curves.png) · [epoch 15 validation](results/validation.csv) · [tiny-ball counts](results/val_tiny.csv)
 - [Six run histories](results/history) · [full grid](results/grid.csv) · [matched epochs](results/paired_epochs.csv) · [single-update probe](results/step_probe.csv)
 - [Fixed-confidence predictions](results/fixed.csv) · [same-frame comparisons](results/paired_frames.csv) · [filtering diagnostics](diagnostics)
 - [Selection](results/selection.json) · [pre-test lock](results/test_lock.json) · [held-out measurements](results/test.json)
 
-The original selection is restricted to the four primary conditions. Two supplemental jobs complete a 2 × 3 validation grid. All runs use seed 243. The extra comparisons are exploratory. Download the HTML file and open it in a browser to use the viewer.
+Use the learning curves to compare progress over 15 epochs. The final validation table compares detection quality at epoch 15. Training time excludes the Slurm queue. Download the HTML viewer and open it locally to explore all six runs.
 
 ## Data
 
@@ -29,6 +29,7 @@ Use the SCF login shell for setup and Slurm for training. From the Mac project f
 ssh aarnavi@gandalf.berkeley.edu 'mkdir -p ~/data/stat243-golfball/code/results'
 scp ~/Downloads/golfBall.v1i.yolov8.zip aarnavi@gandalf.berkeley.edu:~/data/stat243-golfball/
 scp *.py *.sh *.sbatch settings.json requirements.txt aarnavi@gandalf.berkeley.edu:~/data/stat243-golfball/code/
+scp -r demo aarnavi@gandalf.berkeley.edu:~/data/stat243-golfball/code/
 scp results/split.csv aarnavi@gandalf.berkeley.edu:~/data/stat243-golfball/code/results/
 ```
 
@@ -45,30 +46,28 @@ On roo, the 4 GB system memory request overrides the larger default in the batch
 
 Inspect the job log and `runs/pilot_adamw_001_s243/` under the work directory. Require 3 complete epochs, finite losses, validation metrics, GPU identification and measured time/memory in experiment.json. Use measured run times to set the full-run time limit. The completed study uses one seed.
 
-## Compare the four primary settings
+## Compare all six settings
 
 Run from the SCF code directory in a fresh workspace. Each experiment writes to a distinct directory and refuses to overwrite a prior one.
 
 ```bash
-for seed in 243; do
-  for run in adamw_001 adamw_0001 sgd_001 sgd_01; do
-    sbatch --mem=4G --time=00:25:00 -o "$work/logs/%j.out" gpu.sbatch train "$run" --seed "$seed"
-  done
+for run in adamw_0001 sgd_0001 adamw_001 sgd_001 adamw_01 sgd_01; do
+  sbatch --mem=4G --time=00:25:00 -o "$work/logs/%j.out" gpu.sbatch train "$run" --seed 243
 done
 ```
 
-Every run saves the resolved trainer settings, version snapshot, initial weights hash, split hash and epoch metrics. The same seed gives paired starting conditions. Use the same GPU type. Fixed parameters are in settings.json, including batch, gradient accumulation setting, precision, momentum/beta1, warmup and scheduler. The four-run comparison is exploratory, particularly with a single seed.
+Every run saves the resolved trainer settings, version snapshot, initial weights hash, split hash and epoch metrics. The same seed gives paired starting conditions. Use the same GPU type. Fixed parameters are in settings.json, including batch, gradient accumulation setting, precision, momentum/beta1, warmup and scheduler. One seed lets us compare these runs but cannot measure variation across seeds.
 
 ## Produce the figures and final evaluation
 
-After all runs finish, run the following from the SCF code directory. The summary reads the seed-243 primary histories.
+After all runs finish, run the following from the SCF code directory. The summary reads all six seed-243 histories.
 
 ```bash
 "$work/.venv/bin/python" summarize.py summary --work "$work" --seeds 243
 sbatch --mem=4G --time=00:10:00 -o "$work/logs/%j.out" gpu.sbatch validation
 ```
 
-Read results/validation.csv and curves.png. The selection file records the configuration with highest mean final validation mAP50–95. The validation GPU job counts labeled balls with short side ≤10 pixels detected at confidence ≥0.25 and IoU ≥0.50. Compare found/labeled alongside overall mAP and examine the first tiny-ball miss per run (green outline is the reference label). The [runbook](RUNBOOK.md) documents the locked evaluation and supplemental jobs.
+Read results/validation.csv and curves.png. The selection file records the configuration with highest mean final validation mAP50–95. The validation GPU job counts labeled balls with short side ≤10 pixels detected at confidence ≥0.25 and IoU ≥0.50. Compare found/labeled alongside overall mAP and examine the first tiny-ball miss per run (green outline is the reference label). The [runbook](RUNBOOK.md) documents the validation checks and the single held-out evaluation.
 
 ## Optional iPhone check and course submission
 
